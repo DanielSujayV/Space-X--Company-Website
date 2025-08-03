@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stellar X Alert Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    :root {
+      --bg:#7c7575d7;
+      --panel:#709da8;
+      --radius:12px;
+      --shadow:0 8px 24px rgba(197, 58, 58, 0.06);
+      --gap:18px;
+      --text:#6b6b67;
+      --muted:#6f7d91;
+      --blue:#467baf;
+      --warning:#e2a439;
+      --critical:#c23f3f;
+      --info:#4382f0;
+      --radius-sm:6px;
+      --transition:.2s ease;
+      font-family: "Inter", system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    body {
+      margin:0;
+      background: #242323;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      color: var(--text);
+    }
+    header {
+      background:#fff;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      padding:12px 24px;
+      border-bottom:1px solid #dfe3ea;
+      gap:10px;
+      flex:0 0 auto;
+    }
+    .logo { font-weight:700; letter-spacing:1px; font-size:1.1rem; color: #0e1f44; }
+    nav { display:flex; gap:24px; margin-left:16px; }
+    nav a { text-decoration:none; font-weight:500; color:#444; padding:6px 0; position:relative; }
+    nav a.active { color: var(--blue); }
+    .timestamp { font-size:.75rem; color:#555; }
+    main {
+      flex:1 1 auto;
+      display:flex;
+      gap: var(--gap);
+      padding: var(--gap);
+      min-height:0;
+    }
+    .sidebar {
+      flex:0 0 260px;
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding:24px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar section { display:flex; flex-direction:column; gap:8px; }
+    .sidebar h3 { margin:0; font-size:1rem; font-weight:600; }
+    .search-box {
+      position:relative;
+    }
+    .search-box input {
+      width:100%;
+      padding:10px 14px 10px 36px;
+      border-radius:8px;
+      border:1px solid #59595a;
+      font-size:.9rem;
+      outline:none;
+    }
+    .search-box svg {
+      position:absolute;
+      top:50%;
+      left:12px;
+      transform:translateY(-50%);
+      width:16px;
+      height:16px;
+      fill:#6a6b6d;
+    }
+    .severity-filters {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .severity-btn {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 14px;
+      border:none;
+      border-radius:8px;
+      font-size:.9rem;
+      cursor:pointer;
+      font-weight:600;
+      color:#fff;
+      position:relative;
+      transition: filter var(--transition);
+    }
+    .severity-btn.info { background: var(--info); }
+    .severity-btn.warning { background: var(--warning); color:#1f2d3a; }
+    .severity-btn.critical { background: var(--critical); }
+    .severity-btn.selected { box-shadow: 0 0 0 3px rgba(77, 92, 107, 0.3); }
+    .time-range {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .time-range input {
+      padding:10px 12px;
+      border-radius:6px;
+      border:1px solid #3a3b3d;
+      font-size:.85rem;
+      outline:none;
+    }
+    .content {
+      flex:1 1 auto;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      overflow:auto;
+      min-width:0;
+    }
+    .alerts-header {
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .alerts-header h2 {
+      margin:0;
+      font-size:1.5rem;
+      font-weight:600;
+    }
+    .list {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .alert-item {
+      background: #bccae5;
+      border-radius:10px;
+      padding:16px 20px;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      position:relative;
+      border:1px solid #e4e8ef;
+      overflow:hidden;
+      font-size:.95rem;
+    }
+    .alert-item .icon-wrapper {
+      flex:0 0 32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .alert-body {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .alert-title {
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-start;
+      gap:6px;
+    }
+    .alert-title .name {
+      font-weight:600;
+      font-size:1rem;
+      margin:0;
+    }
+    .alert-title .time {
+      font-size:.65rem;
+      color: var(--muted);
+    }
+    .alert-text {
+      margin:0;
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+    .severity-label {
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:.65rem;
+      background: rgba(0,0,0,0.05);
+    }
+    .severity-info { color: var(--info); }
+    .severity-warning { color: #b67704; }
+    .severity-critical { color: var(--critical); }
+    .filter-row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      cursor:pointer;
+      font-size:.8rem;
+      padding:4px 6px;
+      text-decoration:underline;
+    }
+    /* scrollbar */
+    .content::-webkit-scrollbar { width:12px; }
+    .content::-webkit-scrollbar-track { background:#2c2d2e; border-radius:6px; }
+    .content::-webkit-scrollbar-thumb { background:rgba(22, 22, 22, 0.6); border-radius:6px; }
+    .alert-item .severity-indicator {
+      position:absolute;
+      top:0;
+      left:0;
+      width:6px;
+      height:100%;
+      border-top-left-radius:10px;
+      border-bottom-left-radius:10px;
+    }
+    @media (max-width: 1000px){
+      main { flex-direction:column; }
+      .sidebar { flex:0 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div class="logo">STELLAR X</div>
+      <nav>
+        <a href="#" class="active">Home</a>
+        <a href="#">Alerts</a>
+        <a href="#">Systems</a>
+        <a href="#">Settings</a>
+      </nav>
+    </div>
+    <div class="timestamp">2023-10-27 14:35:00 UTC</div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <section>
+        <h3>Search Alerts</h3>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.292 14.292l4.708 4.708 1.414-1.414-4.708-4.708A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4z"/></svg>
+          <input type="text" id="search-input" placeholder="Search by keyword...">
+        </div>
+      </section>
+      <section>
+        <h3>Severity Level</h3>
+        <div class="severity-filters">
+          <button class="severity-btn info selected" data-filter="info">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="white" stroke-width="2"/><path d="M8 5.5V7" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="10" r="1" fill="white"/></svg>
+            Info
+          </button>
+          <button class="severity-btn warning selected" data-filter="warning">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L14.5 13H1.5L8 1.5Z" stroke="white" stroke-width="2"/><path d="M8 6V9" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="white"/></svg>
+            Warning
+          </button>
+          <button class="severity-btn critical selected" data-filter="critical">
+            <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="white" stroke-width="2"/><path d="M8 4.5V8" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="white"/></svg>
+            Critical
+          </button>
+        </div>
+      </section>
+      <section>
+        <h3>Time Range</h3>
+        <div class="time-range">
+          <input type="datetime-local" id="from-time" aria-label="From time">
+          <input type="datetime-local" id="to-time" aria-label="To time">
+        </div>
+      </section>
+    </aside>
+
+    <div class="content">
+      <div class="alerts-header">
+        <h2>Alert Log</h2>
+        <div class="filter-row">
+          <div style="font-size:.9rem; color: var(--muted);">Showing <span id="count-display">11</span> alerts</div>
+          <button class="clear-btn" id="clear-filters">Clear Filters</button>
+        </div>
+      </div>
+      <div class="list" id="alert-list">
+        <!-- alert items injected by JS -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p style="margin:0;">© 2025 Stellar X. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // sample alert data
+    const alerts = [
+      {
+        system: "Propulsion System",
+        timestamp: "2023-10-27 14:30:00 UTC",
+        severity: "critical",
+        message: "Main thruster pressure anomaly detected. Immediate action required."
+      },
+      {
+        system: "Power Distribution",
+        timestamp: "2023-10-27 14:25:15 UTC",
+        severity: "warning",
+        message: "Auxiliary power unit output fluctuating. Monitor closely."
+      },
+      {
+        system: "Communication Array",
+        timestamp: "2023-10-27 14:20:05 UTC",
+        severity: "info",
+        message: "Routine data link check completed successfully."
+      },
+      {
+        system: "Navigation System",
+        timestamp: "2023-10-27 14:15:40 UTC",
+        severity: "critical",
+        message: "Gyroscope calibration error. Potential drift."
+      },
+      {
+        system: "Thermal Control",
+        timestamp: "2023-10-27 14:10:22 UTC",
+        severity: "warning",
+        message: "Zone 3 temperature exceeding nominal range."
+      },
+      {
+        system: "Life Support",
+        timestamp: "2023-10-27 14:05:00 UTC",
+        severity: "info",
+        message: "Oxygen levels stable. All systems nominal."
+      },
+      {
+        system: "Data Storage",
+        timestamp: "2023-10-27 13:58:30 UTC",
+        severity: "critical",
+        message: "Primary data drive failure. Switching to backup."
+      },
+      {
+        system: "Attitude Control",
+        timestamp: "2023-10-27 13:50:10 UTC",
+        severity: "warning",
+        message: "Minor deviation in pitch axis. Auto-correction initiated."
+      },
+      {
+        system: "Sensor Array",
+        timestamp: "2023-10-27 13:45:00 UTC",
+        severity: "info",
+        message: "External sensor calibration check passed."
+      },
+      {
+        system: "Power Generation",
+        timestamp: "2023-10-27 13:38:55 UTC",
+        severity: "critical",
+        message: "Solar panel degradation detected. Power output reduced."
+      },
+      {
+        system: "Fuel Management",
+        timestamp: "2023-10-27 13:30:10 UTC",
+        severity: "warning",
+        message: "Fuel cell efficiency below optimal. Review consumption."
+      }
+    ];
+
+    const severityState = { info: true, warning: true, critical: true };
+    const alertList = document.getElementById("alert-list");
+    const countDisplay = document.getElementById("count-display");
+
+    function createAlertItem(a) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "alert-item";
+      // severity bar
+      const bar = document.createElement("div");
+      bar.className = "severity-indicator";
+      if (a.severity === "info") bar.style.background = "var(--info)";
+      else if (a.severity === "warning") bar.style.background = "var(--warning)";
+      else if (a.severity === "critical") bar.style.background = "var(--critical)";
+      wrapper.appendChild(bar);
+      // icon
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "icon-wrapper";
+      let svg;
+      if (a.severity === "info") {
+        svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#3b81f6" stroke-width="2"/><path d="M12 7V11" stroke="#3b81f6" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="#3b81f6"/></svg>`;
+      } else if (a.severity === "warning") {
+        svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3L21 18H3L12 3Z" stroke="#f5b443" stroke-width="2"/><path d="M12 9V13" stroke="#f5b443" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="#f5b443"/></svg>`;
+      } else {
+        svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ed3b3b" stroke-width="2"/><path d="M12 7V11" stroke="#ed3b3b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="#ed3b3b"/></svg>`;
+      }
+      iconWrap.innerHTML = svg;
+      wrapper.appendChild(iconWrap);
+
+      // body
+      const body = document.createElement("div");
+      body.className = "alert-body";
+      const titleRow = document.createElement("div");
+      titleRow.className = "alert-title";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = a.system;
+      const time = document.createElement("div");
+      time.className = "time";
+      time.textContent = a.timestamp;
+      titleRow.appendChild(name);
+      titleRow.appendChild(time);
+      body.appendChild(titleRow);
+
+      const textRow = document.createElement("div");
+      textRow.className = "alert-text";
+      const severityLabel = document.createElement("div");
+      severityLabel.className = "severity-label";
+      severityLabel.textContent = `${capitalize(a.severity)}:`;
+      if (a.severity === "info") severityLabel.classList.add("severity-info");
+      if (a.severity === "warning") severityLabel.classList.add("severity-warning");
+      if (a.severity === "critical") severityLabel.classList.add("severity-critical");
+      const msg = document.createElement("div");
+      msg.textContent = a.message;
+      textRow.appendChild(severityLabel);
+      textRow.appendChild(msg);
+      body.appendChild(textRow);
+      wrapper.appendChild(body);
+      return wrapper;
+    }
+
+    function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+    function applyFilters() {
+      const term = document.getElementById("search-input").value.toLowerCase();
+      const fromVal = document.getElementById("from-time").value;
+      const toVal = document.getElementById("to-time").value;
+      let filtered = alerts.filter(a => severityState[a.severity]);
+      if (term) {
+        filtered = filtered.filter(a => a.system.toLowerCase().includes(term) || a.message.toLowerCase().includes(term));
+      }
+      if (fromVal) {
+        filtered = filtered.filter(a => new Date(a.timestamp.replace(" UTC","")) >= new Date(fromVal));
+      }
+      if (toVal) {
+        filtered = filtered.filter(a => new Date(a.timestamp.replace(" UTC","")) <= new Date(toVal));
+      }
+      // render
+      alertList.innerHTML = "";
+      filtered.forEach(a => {
+        alertList.appendChild(createAlertItem(a));
+      });
+      countDisplay.textContent = filtered.length;
+    }
+
+    // hook severity buttons
+    document.querySelectorAll(".severity-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.filter;
+        severityState[key] = !severityState[key];
+        btn.classList.toggle("selected", severityState[key]);
+        applyFilters();
+      });
+    });
+
+    // search input
+    document.getElementById("search-input").addEventListener("input", () => {
+      applyFilters();
+    });
+
+    // time range
+    document.getElementById("from-time").addEventListener("change", applyFilters);
+    document.getElementById("to-time").addEventListener("change", applyFilters);
+
+    // clear filters
+    document.getElementById("clear-filters").addEventListener("click", () => {
+      document.getElementById("search-input").value = "";
+      document.getElementById("from-time").value = "";
+      document.getElementById("to-time").value = "";
+      Object.keys(severityState).forEach(k => severityState[k] = true);
+      document.querySelectorAll(".severity-btn").forEach(b => b.classList.add("selected"));
+      applyFilters();
+    });
+
+    // initial render
+    applyFilters();
+  </script>
+</body>
+</html>

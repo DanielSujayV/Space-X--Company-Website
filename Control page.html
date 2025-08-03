@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellar X Control Page</title>
+  <style>
+    :root {
+      --bg: #0f1018;
+      --panel-bg: #1e1e2a;
+      --card-bg: #1f2233;
+      --radius: 12px;
+      --gap: 20px;
+      --panel-padding: 24px;
+      --card-padding: 18px;
+      --btn-padding: 12px 100px;
+      --btn-radius: 8px;
+      --text: #e8e8ee;
+      --muted: #8f97a3;
+      --accent: #ee06db;
+      --transition: 0.2s ease;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .timestamp {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    main {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: auto auto; /* allow panels to size to content */
+      gap: var(--gap);
+      padding: var(--gap);
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border-radius: var(--radius);
+      padding: var(--panel-padding);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: visible; /* let content grow, page scroll handles overflow */
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .cards-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .critical-systems .cards-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .auxiliary-systems .cards-grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .system-health .metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metric {
+      background: #11152f;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+
+    .metric strong {
+      font-weight: 600;
+    }
+
+    .metric .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .control-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: var(--card-padding);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--transition);
+    }
+
+    .control-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.55rem;
+      text-transform: capitalize;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge.small {
+      padding: 10px 10px;
+      border: 1px solid #03d9ff;
+    }
+
+    .control-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+
+    .control-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .action-btn {
+      background-color: #ddda17;
+      color: #0000009c;
+      border: none;
+      padding: 12px 12px;
+      border-radius: var(--btn-radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: filter var(--transition);
+    }
+
+    .action-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .status-line {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status-text {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .unlocked {
+      background-color: #dc3545;
+      color: #fff;
+    }
+
+    .active {
+      background-color: #646061;
+      color: #fff;
+    }
+
+    .stable {
+      background-color: #ffc107;
+      color: #1e1e1e;
+    }
+
+    .nominal {
+      background-color: #2717b8;
+      color: #fff;
+    }
+
+    .activity-log .log-container {
+      flex: 1 1 auto;
+      background: #0f1226;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+      max-height: 100%;
+    }
+
+    .activity-log table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+    }
+
+    .activity-log thead th {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f0d94a;
+      font-weight: 600;
+    }
+
+    .activity-log tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .activity-log tbody td {
+      padding: 8px 12px;
+    }
+
+    .status-cell {
+      font-weight: 600;
+    }
+
+    .status-completed {
+      color: #38d48b;
+    }
+
+    .status-pending {
+      color: #ff9f1a;
+    }
+
+    .status-approved {
+      color: #57c7ff;
+    }
+
+    .status-adjusted {
+      color: #f5c71a;
+    }
+
+    .status-denied {
+      color: #e15f5f;
+    }
+
+    footer {
+      flex: 0 0 auto;
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Stellar X Control Page</h1>
+    </div>
+    <div class="timestamp">2025-07-27 10:57:08 UTC</div>
+  </header>
+
+  <main>
+    <!-- Top-left: Critical System Controls -->
+    <section class="panel critical-systems">
+      <h2>Critical System Controls</h2>
+      <div class="cards-grid">
+        <div class="control-card" id="thruster-port">
+          <h3>
+            Thruster Port Control
+            <span class="badge small">Unlocked</span>
+          </h3>
+          <div class="control-content">
+            <div class="control-actions">
+              <button class="action-btn unlocked">Lock Thruster Port</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 10:15 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="reboot-ai-process">
+          <h3>
+            Reboot AI Process
+            <span class="badge small">Active</span>
+          </h3>
+          <div class="control-content">
+            <div class="control-actions">
+              <button class="action-btn active">Initiate Reboot</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 09:30 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="power-conduit">
+          <h3>
+            Power Conduit Reroute
+            <span class="badge small">Stable</span>
+          </h3>
+          <div class="control-content">
+            <div class="control-actions">
+              <button class="action-btn stable">Reroute Power</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 08:00 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="nav-system">
+          <h3>
+            Navigation System Calibration
+            <span class="badge small">Nominal</span>
+          </h3>
+          <div class="control-content">
+            <div class="control-actions">
+              <button class="action-btn nominal">Calibrate System</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 07:10 UTC</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top-right: System Health Metrics -->
+    <section class="panel system-health">
+      <h2>System Health Metrics</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Power Level:</div>
+          <div class="value" style="color:#3ce27b;"><strong>98%</strong></div>
+        </div>
+        <div class="metric">
+          <div class="label">Internal Temp:</div>
+          <div class="value" style="color:#ff7f50;"><strong>24°C</strong></div>
+        </div>
+        <div class="metric">
+          <div class="label">Signal Strength:</div>
+          <div class="value" style="color:#32d48b;"><strong>Optimal</strong></div>
+        </div>
+        <div class="metric">
+          <div class="label">Radiation Levels:</div>
+          <div class="value" style="color:#03d9ff;"><strong>Nominal</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom-left: Auxiliary System Controls -->
+    <section class="panel auxiliary-systems">
+      <h2>Auxiliary System Controls</h2>
+      <div class="cards-grid">
+        <div class="control-card" id="fan-system">
+          <h3>
+            Fan System
+            <span class="badge small">Active</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Status: <strong>ON</strong></p>
+            <div class="control-actions">
+              <button class="action-btn">Start Scan</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 14:02 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="sensor-scan">
+          <h3>
+            Sensor Array Scan
+            <span class="badge small">Ready</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Status: <strong>Ready</strong></p>
+            <div class="control-actions">
+              <button class="action-btn">Start Scan</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 12:45 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="communication-relays">
+          <h3>
+            Communication Relays
+            <span class="badge small">Online</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Status: <strong>Online</strong></p>
+            <div class="control-actions">
+              <button class="action-btn">Toggle Status</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 11:30 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="life-support">
+          <h3>
+            Life Support
+            <span class="badge small">Optimal</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Status: <strong>ON</strong></p>
+            <div class="control-actions">
+              <label style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="font-size:0.8rem;">Toggle</span>
+                <div style="width:40px; height:20px; background:#8f63e2; border-radius:999px; position:relative;">
+                  <div style="position:absolute; top:2px; left:2px; width:16px; height:16px; background:#541f64; border-radius:50%; transition:all .2s;"></div>
+                </div>
+              </label>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 06:15 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="data-buffer">
+          <h3>
+            Data Buffer Purge
+            <span class="badge small">Full</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Buffer Status: <strong>Full</strong></p>
+            <div class="control-actions">
+              <button class="action-btn" style="background:#a33f3f;">Purge Buffer</button>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 05:00 UTC</p>
+          </div>
+        </div>
+
+        <div class="control-card" id="environmental-control">
+          <h3>
+            Environmental Control
+            <span class="badge small">Controlled</span>
+          </h3>
+          <div class="control-content">
+            <p class="status-text">Status: <strong>ON</strong></p>
+            <div class="control-actions">
+              <label style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="font-size:0.8rem;">Toggle</span>
+                <div style="width:40px; height:20px; background:#11e2ae; border-radius:999px; position:relative;">
+                  <div style="position:absolute; top:2px; left:2px; width:16px; height:16px; background:#17681b; border-radius:50%; transition:all .2s;"></div>
+                </div>
+              </label>
+            </div>
+            <p class="status-line">Last Action: 2024-07-26 04:30 UTC</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom-right: Recent Activity Log -->
+    <section class="panel activity-log">
+      <h2>Recent Activity Log</h2>
+      <div class="timestamp" style="margin: 0 0 4px;">Last 10 system commands and events.</div>
+      <div class="log-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Command</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>14:02 UTC</td>
+              <td>Fan System toggled ON</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>10:15 UTC</td>
+              <td>Thruster Port Unlocked</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>09:30 UTC</td>
+              <td>AI Process Reboot initiated</td>
+              <td class="status-cell status-pending">Pending</td>
+            </tr>
+            <tr>
+              <td>09:31 UTC</td>
+              <td>AI Process Reboot complete</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>08:00 UTC</td>
+              <td>Power Reroute Request</td>
+              <td class="status-cell status-approved">Approved</td>
+            </tr>
+            <tr>
+              <td>07:10 UTC</td>
+              <td>Nav System Calibration</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>06:15 UTC</td>
+              <td>Life Support Self-Check</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>05:00 UTC</td>
+              <td>Data Buffer Purge</td>
+              <td class="status-cell status-completed">Completed</td>
+            </tr>
+            <tr>
+              <td>04:30 UTC</td>
+              <td>Environmental Control</td>
+              <td class="status-cell status-adjusted">Adjusted</td>
+            </tr>
+            <tr>
+              <td>03:00 UTC</td>
+              <td>Orbital Correction Request</td>
+              <td class="status-cell status-denied">Denied</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Stellar X. All rights reserved.</p>
+  </footer>
+</body>
+
+</html>
+
+
+
