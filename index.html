@@ -24,6 +24,7 @@
             margin: 0 auto;
             padding: 40px 20px;
         }
+      
 
         header {
             display: flex;
@@ -43,25 +44,34 @@
         }
 
         .cards {
-            display: flex;
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
             flex-wrap: wrap;
-            gap: 24px;
+            gap: 1.5rem;
             justify-content: center;
             margin-top: 10px;
         }
 
         .card {
-            background: rgba(117,117,236,0.95);
+            background: rgba(124, 83, 199, 0.842);
             border: 2px solid black;
             border-radius: 14px;
             padding: 24px 28px;
             min-width: 220px;
+            min-height: 300px;
             flex: 1 1 220px;
             max-width: 320px;
             position: relative;
             text-align: center;
             transition: transform .2s ease, box-shadow .2s ease;
+            display: flex;               
+            flex-direction: column;
+            justify-content:space-between;
         }
+
+          .card-footer {
+             margin-top: auto;
+                       }
 
         .card h2 {
             margin: 0 0 8px;
@@ -70,34 +80,36 @@
         }
 
         .card p {
-            font-size: .95rem;
+            font-size: 1.4rem;
             margin: 0;
             color: #fff;
         }
 
         .card a {
+            margin-top: auto;
             display: inline-block;
-            margin-top: 12px;
-            padding: 10px 18px;
-            background: #0a0a0a;
-            color: #ffffff;
+            margin-top: 10px;
+            padding: 10px 10px;
+            background: #115ed1a9;
+            color: #39bddf;
             border-radius: 6px;
             font-weight: 600;
+            align-items: flex-start;
             text-decoration: none;
             border: 1px solid rgba(255,255,255,.2);
             transition: background .2s ease, transform .2s ease;
         }
 
         .card a:hover {
-            background: rgba(10,10,10,.85);
+            background: rgba(228, 78, 41, 0.705);
             transform: translateY(-2px);
         }
 
         .card small {
             display: block;
             margin-top: 4px;
-            font-size: .75rem;
-            color: rgba(255,255,255,.85);
+            font-size: 1.4rem;
+            color: rgba(8, 8, 8, 0.85);
         }
 
         .welcome {
@@ -125,20 +137,44 @@
             <div class="card">
                 <h2>Alert Log</h2>
                 <p>View recent system alerts, filter by severity and time, and get real-time insight into anomalies.</p>
+                
                 <a href="Alert log page.html">Go to Alert Log</a>
-                <small>Monitor critical events</small>
+                <small>Monitors critical events</small>
             </div>
             <div class="card">
                 <h2>Control Panel</h2>
-                <p>Access critical and auxiliary system controls. Initiate reboots, reroutes, and calibrations.</p>
+                
+               
+                    <p>Access critical and auxiliary system controls. Initiate reboots, reroutes, and calibrations.</p>
                 <a href="Control page.html">Open Control Panel</a>
-                <small>Manage onboard systems</small>
+                <small>Manages onboard systems</small>
             </div>
             <div class="card">
                 <h2>Live Sensors</h2>
                 <p>Real-time telemetry for temperature, power, communication, and attitude metrics.</p>
+                
                 <a href="Live Sensor Panel.html">View Sensor Panel</a>
-                <small>Track sensor health</small>
+                <small>Tracks sensor health</small>
+            </div>
+            <div class="card">
+                <h2>Satellite Status Overview</h2>
+                <p>Current health indicators for battery, communication links, and orbital position.</p>
+                <a href="Satellite Status Overview.html">View Satellite Status</a>
+                <small>Tracks Satellite Status</small>
+            </div>
+            <div class="card">
+                <h2>Threat & Debris Alerts</h2>
+                <p>Automated detection and notifications of nearby hazards impacting satellite safety.</p>
+                <a href="Threat & Debris Alerts.html">View Threat & Debris Alerts</a>
+                <small>Tracks Threat & Debris</small>
+            </div>
+            <div class="card">
+                <h2>Event Log History</h2>
+                <p>Chronological record of mission events, system updates, and anomaly reports.</p>
+                
+
+                <a href="Event Log History.html">View Event Log</a>
+                <small>Tracks Event Log</small>
             </div>
         </div>
 
@@ -148,4 +184,6 @@
     </div>
 </body>
 </html>
+
+
 
