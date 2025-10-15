@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Log History Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d1b2a;
+      color: #e0e1dd;
+    }
+
+    header {
+      background: #1b263b;
+      padding: 1rem 2rem;
+      text-align: center;
+      color: #fff;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-gap: 1rem;
+      padding: 1rem;
+    }
+
+    .panel {
+      background: #1b263b;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow: auto;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin-top: 0;
+      color: #5bc0be;
+    }
+
+    .event-log {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .event {
+      background: #0d1b2a;
+      padding: 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .event .time {
+      color: #888;
+      margin-right: 1rem;
+    }
+
+    .badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .badge.info { background: #0077b6; color: #fff; }
+    .badge.warning { background: #ffd166; color: #000; }
+    .badge.critical { background: #ef476f; color: #fff; }
+    .badge.command { background: #06d6a0; color: #000; }
+
+    .filters {
+      margin-bottom: 1rem;
+    }
+
+    .filters select, .filters input {
+      padding: 0.3rem;
+      margin-right: 0.5rem;
+      border-radius: 4px;
+      border: none;
+    }
+
+    canvas { max-width: 100%; }
+
+    #eventDetails p {
+      margin: 0.4rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>StellarX | Event Log History Dashboard</h1>
+  </header>
+
+  <main class="dashboard">
+    <!-- Event Feed -->
+    <div class="panel">
+      <h2>Event Feed</h2>
+      <div class="filters">
+        <select>
+          <option>All Severities</option>
+          <option>Info</option>
+          <option>Warning</option>
+          <option>Critical</option>
+          <option>Command</option>
+        </select>
+        <input type="date" />
+      </div>
+      <div class="event-log">
+        <div class="event"><span class="time">12:45 UTC</span> Payload camera initiated capture <span class="badge info">INFO</span></div>
+        <div class="event"><span class="time">12:34 UTC</span> Reaction wheel #2 anomaly <span class="badge critical">CRITICAL</span></div>
+        <div class="event"><span class="time">12:10 UTC</span> Operator sent reboot command <span class="badge command">COMMAND</span></div>
+        <div class="event"><span class="time">11:58 UTC</span> CPU temperature high <span class="badge warning">WARNING</span></div>
+        <div class="event"><span class="time">11:30 UTC</span> Battery fully charged <span class="badge info">INFO</span></div>
+        <div class="event"><span class="time">11:15 UTC</span> Science data downlink complete <span class="badge info">INFO</span></div>
+      </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="panel">
+      <h2>Event Statistics</h2>
+      <canvas id="eventChart"></canvas>
+    </div>
+
+    <!-- Details Panel -->
+    <div class="panel" style="grid-column: span 2;">
+      <h2>Event Details</h2>
+      <div id="eventDetails">
+        <p><strong>Subsystem Involved:</strong> ADCS, OBC, Payload, Comms</p>
+        <p><strong>Parameters Logged:</strong> Temperature, Voltage, Telemetry Values</p>
+        <p><strong>Actions Taken:</strong> Auto-correct, Safe Mode Trigger, Ground Command Sent</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Chart for event distribution
+    const ctx = document.getElementById('eventChart');
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Info', 'Warning', 'Critical', 'Command'],
+        datasets: [{
+          data: [10, 5, 2, 3],
+          backgroundColor: ['#0077b6', '#ffd166', '#ef476f', '#06d6a0']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  </script>
+</body>
+</html>

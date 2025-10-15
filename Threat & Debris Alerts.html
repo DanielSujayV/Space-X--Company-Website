@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StellarX-Threat & Debris Alerts Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d1b2a;
+      color: #f3f3f3;
+    }
+
+    header {
+      background: #161616;
+      color: #fff;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-gap: 1rem;
+      padding: 1rem;
+    }
+
+    .panel {
+      background: #71d5f3f1;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin-top: 0;
+      color: #ec0e0eef;
+    }
+
+    .orbital-map {
+      grid-column: 1 / span 2;
+      min-height: 250px;
+      background: #256266e7;
+      border: 1px solid #0e58ad;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .orbital-map h2 {
+      margin-top: 0;
+      font-size: 1rem;
+      color: #5bc0be;
+    }
+
+    .map-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .map-box {
+      background: #132335;
+      border: 1px solid #415a77;
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #eeeeee;
+    }
+
+    .list-item {
+      background: #1f3e5f;
+      padding: 0.5rem;
+      border-radius: 6px;
+      margin: 0.3rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status.green { color: #06d6a0; }
+    .status.yellow { color: #ffd166; }
+    .status.red { color: #ef476f; }
+
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>StellarX | Threat & Debris Alerts Dashboard</h1>
+  </header>
+
+  <main class="dashboard">
+    <!-- Orbital Visualization -->
+    <div class="orbital-map">
+      <h2>Orbital Visualization</h2>
+      <div class="map-content">
+        <div class="map-box">
+          <strong>Current Position:</strong><br>
+          Latitude: 48.3° N<br>
+          Longitude: 122.6° W<br>
+          Altitude: 547 km<br>
+        </div>
+        <div class="map-box">
+          <strong>Closest Object:</strong><br>
+          NORAD #45876<br>
+          Distance: 0.9 km<br>
+          TCA: 16:10 UTC
+        </div>
+        <div class="map-box">
+          <strong>Relative Velocity:</strong><br>
+          12.3 km/s<br>
+          Approach Angle: 34°
+        </div>
+        <div class="map-box">
+          <strong>Upcoming Pass:</strong><br>
+          Ground Station: Bangalore<br>
+          Time: 17:42 UTC
+        </div>
+      </div>
+    </div>
+
+    <!-- Proximity Alerts -->
+    <div class="panel">
+      <h2>Proximity Alerts</h2>
+      <div class="list-item">Debris ID 2023-045A <span class="status yellow">2.1 km @ 14:20 UTC</span></div>
+      <div class="list-item">Debris ID 2018-099B <span class="status green">5.8 km @ 15:42 UTC</span></div>
+      <div class="list-item">Satellite NORAD #45876 <span class="status red">0.9 km @ 16:10 UTC</span></div>
+    </div>
+
+    <!-- Collision Risk Assessment -->
+    <div class="panel">
+      <h2>Collision Risk Assessment</h2>
+      <canvas id="collisionChart"></canvas>
+    </div>
+
+    <!-- Recommended Actions -->
+    <div class="panel">
+      <h2>Recommended Actions</h2>
+      <div class="list-item">Adjust altitude +10 km <span class="status green">Fuel: 2.3 kg</span></div>
+      <div class="list-item">Retrograde burn 15s <span class="status yellow">Fuel: 1.1 kg</span></div>
+    </div>
+
+    <!-- Space Weather Alerts -->
+    <div class="panel">
+      <h2>Space Weather Alerts</h2>
+      <div class="list-item">Solar Flare Activity <span class="status red">High</span></div>
+      <div class="list-item">Geomagnetic Storm <span class="status yellow">Moderate</span></div>
+      <div class="list-item">Radiation Levels <span class="status green">Nominal</span></div>
+    </div>
+
+    <!-- Alert Feed / Timeline -->
+    <div class="panel" style="grid-column: span 2;">
+      <h2>Alert Feed / Timeline</h2>
+      <div class="list-item">[12:34 UTC] Critical: Potential collision with NORAD #45876</div>
+      <div class="list-item">[11:50 UTC] Warning: Debris 2023-045A close approach</div>
+      <div class="list-item">[10:15 UTC] Info: Routine tracking update</div>
+    </div>
+  </main>
+
+  <script>
+    const ctx = document.getElementById('collisionChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['T-3h', 'T-2h', 'T-1h', 'Now', 'T+1h'],
+        datasets: [{
+          label: 'Collision Probability (%)',
+          data: [0.1, 0.3, 0.6, 1.2, 0.4],
+          borderColor: '#ef476f',
+          backgroundColor: 'rgba(239,71,111,0.1)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false }},
+        scales: {
+          y: {
+            min: 0,
+            max: 2,
+            ticks: {
+              callback: value => value + '%'
+            }
+          },
+          x: { grid: { color: '#1b263b' }},
+          y: { grid: { color: '#1b263b' }}
+        }
+      }
+    });
+  </script>
+</body>
+</html>
